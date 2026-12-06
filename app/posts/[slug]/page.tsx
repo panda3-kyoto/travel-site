@@ -31,17 +31,22 @@ export default async function PostPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10">
       <header className="mb-20 flex items-center justify-between">
-        <Link href="/" className="text-sm tracking-[0.12em] uppercase">
+        <Link href="/" className="text-sm tracking-[0.12em] uppercase transition-all duration-300 hover:font-semibold">
           Travel Notes
         </Link>
-        <Link href="/posts" className="text-sm text-neutral-500">
-          Index
+        <Link href="/" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">
+          Home
         </Link>
       </header>
 
       <section className="mb-24 flex gap-16 items-start">
         <div className="max-w-2xl flex-1">
-          <p className="mb-3 text-sm text-neutral-400">{post.country}</p>
+          <Link
+            href={`/country/${post.countryCode.toLowerCase()}`}
+            className="mb-3 inline-block text-sm text-neutral-400 transition-all duration-300 hover:font-semibold hover:text-neutral-700"
+          >
+            {post.country}
+          </Link>
           <h1 className="text-3xl font-light tracking-[0.04em] md:text-4xl">
             {post.title}
           </h1>
@@ -53,7 +58,7 @@ export default async function PostPage({ params }: Props) {
           <div className="mt-10">
             <Link
               href={`/posts/${post.slug}/information`}
-              className="text-sm tracking-[0.14em] uppercase text-neutral-300 transition hover:text-neutral-500"
+              className="inline-block text-sm tracking-[0.14em] uppercase text-neutral-500 transition-all duration-300 hover:font-semibold hover:text-neutral-800"
             >
               Information
             </Link>

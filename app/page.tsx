@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import ViewOverlay from "./components/ViewOverlay";
 import { posts } from "../data/posts";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -26,22 +27,27 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    setIsMobile(window.innerWidth < 768);
+    const mobile = window.innerWidth < 768;
+    setIsMobile(mobile);
     if (sessionStorage.getItem("visited")) {
       setPhase("done");
       return;
     }
     sessionStorage.setItem("visited", "true");
+
+    if (mobile) {
+      // スマホ：イントロのあとホームを見せずに /random へ（オーバーレイを残したまま遷移）
+      const t = setTimeout(() => router.replace("/random"), 4000);
+      return () => clearTimeout(t);
+    }
+
     const t1 = setTimeout(() => setPhase("fading"), 4000);
-    const t2 = setTimeout(() => {
-      setPhase("done");
-      if (window.innerWidth < 768) router.push("/explore");
-    }, 5400);
+    const t2 = setTimeout(() => setPhase("done"), 5400);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, []);
+  }, [router]);
 
   // スマホは2列×7行=14枚、PCは6列×5行=30枚
   const bgCovers = isMobile ? covers.slice(0, 14) : covers.slice(0, 30);
@@ -106,13 +112,13 @@ export default function Home() {
       <main className="min-h-screen bg-white text-neutral-900 px-6 py-6 md:px-8 md:py-8">
         <header className="mb-10 flex items-center justify-between">
           <h1 className="text-sm tracking-[0.12em] uppercase">Travel Notes</h1>
-          <Link href="/world-map" className="text-sm text-neutral-500">World Map</Link>
+          <Link href="/world-map" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">World Map</Link>
         </header>
 
         {/* PC：グリッドレイアウト */}
         <section className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
           {posts.map((post, index) => (
-            <Link key={post.slug} href={`/posts/${post.slug}`} className="block">
+            <Link key={post.slug} href={`/posts/${post.slug}`} className="group block">
               <div className="relative aspect-[3/2] overflow-hidden bg-neutral-100">
                 <div
                   className="absolute inset-0 drift"
@@ -130,7 +136,8 @@ export default function Home() {
                     priority={index === 0}
                   />
                 </div>
-                <div className="absolute inset-0 bg-black/10" />
+                <div className="absolute inset-0 bg-black/10 transition-colors duration-700 group-hover:bg-black/40" />
+                <ViewOverlay position="bottom" />
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center">
                     <h2 className="text-white/80 text-lg tracking-[0.08em] font-light">{post.title}</h2>
@@ -157,7 +164,7 @@ export default function Home() {
                   <Link
                     key={post.slug}
                     href={`/posts/${post.slug}`}
-                    className="flex-shrink-0 block"
+                    className="group flex-shrink-0 block"
                     style={{ width: "60vw" }}
                   >
                     <div className="relative aspect-[3/2] overflow-hidden bg-neutral-100">
@@ -176,7 +183,8 @@ export default function Home() {
                           sizes="60vw"
                         />
                       </div>
-                      <div className="absolute inset-0 bg-black/10" />
+                      <div className="absolute inset-0 bg-black/10 transition-colors duration-700 group-hover:bg-black/40" />
+                <ViewOverlay position="bottom" />
                       <div className="absolute inset-0 flex items-center justify-center">
                         <div className="text-center">
                           <h2 className="text-white/80 text-sm tracking-[0.08em] font-light">

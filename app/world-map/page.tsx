@@ -53,15 +53,37 @@ const countryCenters: Record<string, CountryCenter> = {
   XK: { center: [20.9, 42.6], zoom: 18 },
 };
 
+const continentOf: Record<string, string> = {
+  IN: "Asia", TH: "Asia", VN: "Asia", UZ: "Asia", TJ: "Asia", TR: "Asia",
+  TW: "Asia", KH: "Asia", MY: "Asia", JP: "Asia", KR: "Asia",
+  HR: "Europe", BA: "Europe", ME: "Europe", AL: "Europe", MK: "Europe", XK: "Europe",
+};
+const continentOrder = ["Asia", "Europe", "Other"];
+
+const continents = continentOrder
+  .map((name) => ({
+    name,
+    countries: Object.entries(countryPosts)
+      .filter(([code]) => (continentOf[code] ?? "Other") === name)
+      .sort(([, a], [, b]) => a.name.localeCompare(b.name))
+      .map(([, data]) => data),
+  }))
+  .filter((c) => c.countries.length > 0);
+
 const defaultView: CountryCenter = { center: [30, 20], zoom: 1 };
 
 export default function WorldMapPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [currentView, setCurrentView] = useState<CountryCenter>(defaultView);
   const [hoveredCity, setHoveredCity] = useState<string | null>(null);
+  const [openContinent, setOpenContinent] = useState<string | null>(null);
   const animRef = useRef<number | undefined>(undefined);
   const router = useRouter();
   const selectedData = selected ? countryPosts[selected] : null;
+
+  useEffect(() => {
+    if (selected) setOpenContinent(continentOf[selected] ?? "Other");
+  }, [selected]);
 
   useEffect(() => {
     const target = selected
@@ -111,7 +133,7 @@ export default function WorldMapPage() {
               ← Back
             </button>
           )}
-          <Link href="/" className="text-sm text-neutral-500">Home</Link>
+          <Link href="/" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">Home</Link>
         </div>
       </section>
 
@@ -213,53 +235,111 @@ export default function WorldMapPage() {
           </ZoomableGroup>
         </ComposableMap>
 
-        {/* モバイル用国リスト */}
-        <div className="mt-12 md:hidden">
-          <p className="text-xs text-neutral-400 tracking-[0.12em] uppercase mb-6">Index</p>
-          <div className="space-y-2">
-            {Object.entries(countryPosts).sort(([a], [b]) => a.localeCompare(b)).map(([code, data]) => (
-              <div key={code}>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelected(selected === code ? null : code);
-                  }}
-                  className={`w-full text-left px-4 py-3 border text-sm transition ${
-                    selected === code
-                      ? "border-neutral-900 text-neutral-900"
-                      : "border-neutral-200 text-neutral-500 hover:border-neutral-400"
-                  }`}
+        {/* 地図で国を選んだら、地図のすぐ下に国名と都市を表示 */}
+        {selectedData && (
+          <div
+            key={selectedData.code}
+            className="mt-6 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Link
+              href={`/country/${selectedData.code.toLowerCase()}`}
+              className="inline-block text-lg tracking-[0.12em] uppercase text-neutral-800 transition-all duration-300 hover:font-semibold"
+            >
+              {selectedData.name}
+            </Link>
+            <div className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2">
+              {selectedData.posts.map((post) => (
+                <Link
+                  key={post.slug}
+                  href={`/posts/${post.slug}`}
+                  className="text-sm text-neutral-500 transition-all duration-300 hover:text-neutral-900 hover:font-semibold"
+                  onMouseEnter={() => setHoveredCity(post.slug)}
+                  onMouseLeave={() => setHoveredCity(null)}
                 >
-                  {data.name}
+                  {post.title}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 大陸 → 国 → 都市 のアコーディオン */}
+        <div className="mt-12 max-w-xl" onClick={(e) => e.stopPropagation()}>
+          {continents.map((continent) => {
+            const isOpen = openContinent === continent.name;
+            return (
+              <div key={continent.name} className="border-t border-neutral-200 last:border-b">
+                <button
+                  onClick={() => setOpenContinent(isOpen ? null : continent.name)}
+                  className="flex w-full items-center justify-between py-4 text-sm tracking-[0.12em] uppercase text-neutral-800"
+                >
+                  <span>{continent.name}</span>
+                  <span className="text-neutral-400 font-light">{isOpen ? "−" : "+"}</span>
                 </button>
 
-                {selected === code && (
-                  <div className="mt-2 mb-2 grid grid-cols-2 gap-2">
-                    {data.posts.map((post) => (
-                      <Link
-                        key={post.slug}
-                        href={`/posts/${post.slug}`}
-                        className="block relative aspect-[3/2] overflow-hidden"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <img
-                          src={post.cover}
-                          alt={post.title}
-                          className="absolute inset-0 w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-white/50" />
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <p className="text-xs tracking-[0.08em] text-neutral-700">
-                            {post.title}
-                          </p>
-                        </div>
-                      </Link>
+                {isOpen && (
+                  <div className="pb-4 pl-4">
+                    {continent.countries.map((country) => (
+                      <div key={country.code}>
+                        <button
+                          onClick={() => setSelected(selected === country.code ? null : country.code)}
+                          className={`block w-full py-2 text-left text-sm transition ${
+                            selected === country.code
+                              ? "text-neutral-900"
+                              : "text-neutral-500 hover:text-neutral-900"
+                          }`}
+                        >
+                          {country.name}
+                        </button>
+
+                        {selected === country.code && (
+                          <>
+                            {/* スマホ：カバー写真 */}
+                            <div className="mt-2 mb-3 grid grid-cols-2 gap-2 md:hidden">
+                              {country.posts.map((post) => (
+                                <Link
+                                  key={post.slug}
+                                  href={`/posts/${post.slug}`}
+                                  className="block relative aspect-[3/2] overflow-hidden"
+                                >
+                                  <img
+                                    src={post.cover}
+                                    alt={post.title}
+                                    className="absolute inset-0 w-full h-full object-cover"
+                                  />
+                                  <div className="absolute inset-0 bg-white/50" />
+                                  <div className="absolute inset-0 flex items-center justify-center">
+                                    <p className="text-xs tracking-[0.08em] text-neutral-700">
+                                      {post.title}
+                                    </p>
+                                  </div>
+                                </Link>
+                              ))}
+                            </div>
+                            {/* PC：都市名リスト */}
+                            <div className="hidden md:block mb-3 ml-4 space-y-1">
+                              {country.posts.map((post) => (
+                                <Link
+                                  key={post.slug}
+                                  href={`/posts/${post.slug}`}
+                                  className="block py-1 text-xs text-neutral-500 transition-all duration-300 hover:text-neutral-900 hover:font-semibold"
+                                  onMouseEnter={() => setHoveredCity(post.slug)}
+                                  onMouseLeave={() => setHoveredCity(null)}
+                                >
+                                  {post.title}
+                                </Link>
+                              ))}
+                            </div>
+                          </>
+                        )}
+                      </div>
                     ))}
                   </div>
                 )}
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
     </main>

@@ -43,10 +43,10 @@ export default async function PhotoPage({ params }: Props) {
     return (
       <main className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10">
         <header className="mb-12 flex items-center justify-between">
-          <Link href={`/posts/kyoto/${seasonSlug}`} className="text-sm tracking-[0.12em] uppercase">
+          <Link href={`/posts/kyoto/${seasonSlug}`} className="text-sm tracking-[0.12em] uppercase transition-all duration-300 hover:font-semibold">
             Kyoto — {seasonLabel}
           </Link>
-          <Link href="/" className="text-sm text-neutral-500">
+          <Link href="/" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">
             Home
           </Link>
         </header>
@@ -84,10 +84,10 @@ export default async function PhotoPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10">
       <header className="mb-12 flex items-center justify-between">
-        <Link href={`/posts/${cityData.slug}`} className="text-sm tracking-[0.12em] uppercase">
+        <Link href={`/posts/${cityData.slug}`} className="text-sm tracking-[0.12em] uppercase transition-all duration-300 hover:font-semibold">
           {cityData.title}
         </Link>
-        <Link href="/" className="text-sm text-neutral-500">
+        <Link href="/" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">
           Home
         </Link>
       </header>

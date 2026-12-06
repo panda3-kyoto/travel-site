@@ -33,12 +33,12 @@ export default async function KyotoSeasonPage({ params }: Props) {
       <header className="mb-20 flex items-center justify-between">
         <Link
           href="/posts/kyoto"
-          className="text-sm tracking-[0.12em] uppercase"
+          className="text-sm tracking-[0.12em] uppercase transition-all duration-300 hover:font-semibold"
           style={{ color: seasonData.color }}
         >
           Kyoto
         </Link>
-        <Link href="/" className="text-sm" style={{ color: seasonData.color, opacity: 0.6 }}>
+        <Link href="/" className="text-sm transition-all duration-300 hover:font-semibold" style={{ color: seasonData.color, opacity: 0.6 }}>
           Home
         </Link>
       </header>
@@ -52,7 +52,6 @@ export default async function KyotoSeasonPage({ params }: Props) {
           style={{ color: seasonData.color }}
         >
           {seasonData.label}
-          <span className="ml-4 text-lg opacity-60">{seasonData.labelJa}</span>
         </h1>
       </section>
 

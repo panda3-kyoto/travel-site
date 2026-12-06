@@ -4,7 +4,7 @@ export default function AboutPage() {
   return (
     <main className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10">
       <header className="mb-20 flex items-center justify-between">
-        <Link href="/" className="text-sm tracking-[0.12em] uppercase">
+        <Link href="/" className="text-sm tracking-[0.12em] uppercase transition-all duration-300 hover:font-semibold">
           Travel Notes
         </Link>
       </header>
@@ -24,11 +24,11 @@ export default function AboutPage() {
 
         <div className="space-y-6 text-sm leading-8 text-neutral-600">
           <p>旅する大学院生。無駄に増えた肩書きのせいで生きづらくなった時、誰も相手にしてくれない海外へと旅に出る。
-            瞬間に存在する感情を切り取りたくて、文章と写真をはじめた、らしい。
-            </p>somchaiとはタイで太郎的な名前で、「男らしい」みたいな意味らしい。かっこいいよな。<p></p>
+            瞬間に付随する感情を切り取りたくて、文章と写真をはじめた、気がしている。
+            </p>somchaiとはタイで太郎的な名前で、「男らしい」みたいな意味らしい。かっこいいからなんとなく使ってみることにした。<p></p>
           <p>
-            気の向くままに旅をして、気の向くままに写真を撮っている。
-            このサイトは、そんな旅の記録、と思ったが欲が出てきたので、自分の人生をミュージアムにしてやろう！
+            衝動に駆られて旅に出る。写真を撮る。
+            このサイトは、そんな旅の記録、と思ったが欲が出てきたので、ごちゃまぜで好きなものを好きなだけ！
           </p>
         </div>
 

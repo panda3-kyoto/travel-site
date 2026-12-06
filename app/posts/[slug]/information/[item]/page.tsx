@@ -24,10 +24,10 @@ export default async function InformationItemPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10">
       <header className="mb-12 flex items-center justify-between">
-        <Link href={`/posts/${post.slug}/information`} className="text-sm tracking-[0.12em] uppercase">
+        <Link href={`/posts/${post.slug}/information`} className="text-sm tracking-[0.12em] uppercase transition-all duration-300 hover:font-semibold">
           Information
         </Link>
-        <Link href="/" className="text-sm text-neutral-500">
+        <Link href="/" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">
           Home
         </Link>
       </header>

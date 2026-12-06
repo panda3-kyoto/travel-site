@@ -17,9 +17,19 @@ const appleMusicUrls: string[] = [
   "https://music.apple.com/jp/album/yosuga-hitorideni/1566127850",
   "https://music.apple.com/jp/album/%E3%82%86%E3%82%81/805520623",
   "https://music.apple.com/jp/album/yolk-on-rice/1849610704",
+  "https://music.apple.com/jp/album/my-favorite-things/1768132762",
   "https://music.apple.com/jp/album/%E6%99%82%E9%96%93%E7%9A%84%E7%94%A2%E7%89%A9/1403702902",
+   "https://music.apple.com/jp/album/%E8%8A%B1%E8%90%BD%E7%9F%A5%E5%A4%9A%E5%B0%91/6773237682",
+   "https://music.apple.com/jp/album/koisuru-wakusei/1050522218",
+   "https://music.apple.com/jp/album/%E6%81%8B%E4%BA%BA%E3%81%B8/1486281113?l", 
   "https://music.apple.com/jp/album/museum-of-my-mess/1751466462",
   "https://music.apple.com/jp/album/tokyo-remastered/1441622154",
+  "https://music.apple.com/jp/album/inner-ocean/1656937921",
+  "https://music.apple.com/jp/album/team-baby/1242154383?l",
+  "https://music.apple.com/jp/album/october-archive-ep/6824466622?l",
+  "https://music.apple.com/jp/album/%E5%94%B1%E9%81%8A/965771664?l", 
+  "https://music.apple.com/jp/album/live-core-limited-version-yutaka-ozaki-in-tokyo-dome/1562396114?l",
+"https://music.apple.com/jp/album/%E0%B9%82%E0%B8%84%E0%B8%95%E0%B8%A3%E0%B9%80%E0%B8%97-%E0%B8%AB-single/1719756318?l",
   "https://music.apple.com/jp/album/watashi/1891672402",
   "https://music.apple.com/jp/album/the-essential-mamalaid-rag/1535512359",
   "https://music.apple.com/jp/album/debussy-clair-de-lune-recital-pieces-vol-1/1245076800",
@@ -29,8 +39,9 @@ const appleMusicUrls: string[] = [
   "https://music.apple.com/jp/album/%E6%99%82%E4%BB%A3%E3%81%AF%E5%83%95%E3%82%89%E3%81%AB%E9%9B%A8%E3%82%92%E9%99%8D%E3%82%89%E3%81%97%E3%81%A6%E3%82%8B/379194345",
   "https://music.apple.com/jp/album/%E5%8D%81%E4%B8%83%E6%AD%B3%E3%81%AE%E5%9C%B0%E5%9B%B3/1537557575",
   "https://music.apple.com/jp/album/%E6%98%A0%E5%B8%B6%E3%81%99%E3%82%8B%E7%85%99/1660688950",
-  "https://music.apple.com/jp/album/%E8%8A%B1%E8%90%BD%E7%9F%A5%E5%A4%9A%E5%B0%91/6773237682",
-  "https://music.apple.com/jp/album/my-favorite-things/1768132762",
+ "https://music.apple.com/jp/album/%E5%85%83%E6%B0%97%E3%81%A7%E3%81%99/1536890570?l",
+ "https://music.apple.com/jp/album/tamago/1023311576?l", 
+  "https://music.apple.com/jp/album/10th-anniversary-best-red/1536313315?l",
   "https://music.apple.com/jp/album/kind-of-love/1374960897",
   "https://music.apple.com/jp/album/shhh-its-under-my-bed/1771608912",
   "https://music.apple.com/jp/album/1996/926730741",
@@ -52,7 +63,9 @@ const appleMusicUrls: string[] = [
   "https://music.apple.com/jp/album/imamo-wasureranneyo-disc-1/1719234480",
   "https://music.apple.com/jp/album/kishou-tenketsu-ii/212270979",
   "https://music.apple.com/jp/album/sand-castle/1537258994",
-  ""
+  "https://music.apple.com/jp/album/%E3%83%95%E3%82%A1%E3%83%B3%E3%83%95%E3%82%A1%E3%83%BC%E3%83%AC%E3%81%A8%E7%86%B1%E7%8B%82/347792597?l",
+  "https://music.apple.com/jp/album/hikarinonakani/1458496431?l",
+
 
 
 ];
@@ -81,7 +94,7 @@ export default function MusicPage() {
     <main className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10">
       <header className="mb-16 flex items-center justify-between">
         <h1 className="text-sm tracking-[0.12em] uppercase">Music</h1>
-        <Link href="/" className="text-sm text-neutral-500">Home</Link>
+        <Link href="/" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">Home</Link>
       </header>
 
       {loading ? (

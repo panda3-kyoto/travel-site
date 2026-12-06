@@ -1,33 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const seasons = [
   {
     slug: "spring",
-    label: "Spring",
     labelJa: "春",
     waka: "久方の 光のどけき 春の日に しづ心なく 花の散るらむ",
     wakaAuthor: "紀友則",
   },
   {
     slug: "summer",
-    label: "Summer",
     labelJa: "夏",
     waka: "夏の夜は まだ宵ながら 明けぬるを 雲のいづこに 月宿るらむ",
     wakaAuthor: "清原深養父",
   },
   {
     slug: "autumn",
-    label: "Autumn",
     labelJa: "秋",
     waka: "ちはやぶる 神代もきかず 龍田川 からくれなゐに 水くくるとは",
     wakaAuthor: "在原業平",
   },
   {
     slug: "winter",
-    label: "Winter",
     labelJa: "冬",
     waka: "山里は 冬ぞさびしさ まさりける 人目も草も かれぬと思へば",
     wakaAuthor: "源宗于朝臣",
@@ -36,115 +32,107 @@ const seasons = [
 
 export default function KyotoPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
   const season = seasons[currentIndex];
 
-  const prev = () => setCurrentIndex((i) => Math.max(i - 1, 0));
-  const next = () => setCurrentIndex((i) => Math.min(i + 1, seasons.length - 1));
+  const goTo = (i: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const target = Math.max(0, Math.min(i, seasons.length - 1));
+    el.scrollTo({ left: target * el.clientWidth, behavior: "smooth" });
+  };
+
+  const onScroll = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const i = Math.round(el.scrollLeft / el.clientWidth);
+    if (i !== currentIndex) setCurrentIndex(i);
+  };
+
+  const arrowClass =
+    "shrink-0 px-2 text-4xl font-light text-neutral-400 hover:text-neutral-900 transition disabled:opacity-0 disabled:pointer-events-none";
 
   return (
-    <div className="fixed inset-0">
-      <img
-        src={`/images/kyoto/${season.slug}.jpeg`}
-        alt={season.label}
-        className="absolute inset-0 w-full h-full object-cover transition-opacity duration-1000"
-        key={season.slug}
-      />
+    <main className="min-h-[calc(100vh-5rem)] bg-white px-4 py-10 md:px-24 md:py-16 flex flex-col items-center justify-center">
+      <p className="mb-8 text-xs tracking-[0.2em] uppercase text-neutral-400">Kyoto</p>
 
-      <div className="absolute inset-0 bg-black/15" />
-
-      {/* 中央テキスト＋リンク */}
-      <Link
-        href={`/posts/kyoto/${season.slug}`}
-        className="absolute inset-0 flex flex-col items-center justify-center gap-4"
-      >
-        <p
-          className="text-5xl md:text-7xl font-light tracking-[0.2em] uppercase"
-          style={{
-            color: "rgba(255,255,255,0.85)",
-            fontFamily: "var(--font-serif)",
-          }}
-        >
-          {season.label}
-        </p>
-        <p
-          className="text-lg tracking-[0.1em]"
-          style={{
-            color: "rgba(255,255,255,0.85)",
-            fontFamily: "var(--font-serif)",
-          }}
-        >
-          {season.labelJa}
-        </p>
-
-        <div className="mt-6 text-center px-8">
-          <p
-            className="text-xs md:text-sm leading-7 tracking-[0.1em]"
-            style={{
-              color: "rgba(255,255,255,0.8)",
-              fontFamily: "var(--font-serif)",
-            }}
-          >
-            {season.waka}
-          </p>
-          <p
-            className="mt-2 text-xs md:text-sm tracking-[0.1em]"
-            style={{
-              color: "rgba(255,255,255,0.8)",
-              fontFamily: "var(--font-serif)",
-            }}
-          >
-            — {season.wakaAuthor}
-          </p>
-        </div>
-      </Link>
-
-      {/* 左矢印 */}
-      {currentIndex > 0 && (
+      <div className="flex w-full max-w-4xl items-center gap-1 md:gap-8">
         <button
-          onClick={prev}
-          className="absolute left-6 top-1/2 -translate-y-1/2 text-white/50 hover:text-white/90 transition text-5xl"
+          onClick={() => goTo(currentIndex - 1)}
+          disabled={currentIndex === 0}
+          className={arrowClass}
+          aria-label="previous"
           style={{ fontFamily: "var(--font-serif)" }}
         >
           ‹
         </button>
-      )}
 
-      {/* 右矢印 */}
-      {currentIndex < seasons.length - 1 && (
+        {/* 横スクロール（スワイプ）＋矢印の両対応 */}
+        <div
+          ref={trackRef}
+          onScroll={onScroll}
+          className="flex min-w-0 flex-1 snap-x snap-mandatory overflow-x-auto"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        >
+          {seasons.map((s) => (
+            <Link
+              key={s.slug}
+              href={`/posts/kyoto/${s.slug}`}
+              className="group relative block aspect-[4/3] md:aspect-[3/2] w-full shrink-0 snap-center overflow-hidden bg-neutral-100"
+            >
+              <img
+                src={`/images/kyoto/${s.slug}.jpeg`}
+                alt={s.labelJa}
+                draggable={false}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-black/0 transition-colors duration-700 group-hover:bg-black/40" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <p className="h-px w-8 bg-white/0 transition-all duration-700 group-hover:w-16 group-hover:bg-white/70" />
+                <p className="mt-3 text-xs tracking-[0.3em] uppercase text-white/0 transition-colors duration-700 group-hover:text-white/80">
+                  View
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+
         <button
-          onClick={next}
-          className="absolute right-6 top-1/2 -translate-y-1/2 text-white/50 hover:text-white/90 transition text-5xl"
+          onClick={() => goTo(currentIndex + 1)}
+          disabled={currentIndex === seasons.length - 1}
+          className={arrowClass}
+          aria-label="next"
           style={{ fontFamily: "var(--font-serif)" }}
         >
           ›
         </button>
-      )}
+      </div>
 
-      {/* ヘッダー */}
-      <header className="absolute top-0 left-0 right-0 px-8 py-8 flex items-center justify-between pointer-events-none">
-        <span className="text-sm tracking-[0.12em] uppercase text-white/60">
-          Kyoto
-        </span>
-        <Link
-          href="/"
-          className="text-sm text-white/60 hover:text-white/90 transition pointer-events-auto"
-        >
-          Home
+      <div className="mt-10 text-center" key={season.slug} style={{ fontFamily: "var(--font-serif)" }}>
+        <Link href={`/posts/kyoto/${season.slug}`} className="inline-block">
+          <p className="text-3xl md:text-4xl font-light tracking-[0.3em] pl-[0.3em] text-neutral-800">
+            {season.labelJa}
+          </p>
         </Link>
-      </header>
+        <p className="mt-6 px-4 text-xs md:text-sm leading-7 tracking-[0.1em] text-neutral-500">
+          {season.waka}
+        </p>
+        <p className="mt-2 text-xs md:text-sm tracking-[0.1em] text-neutral-400">
+          — {season.wakaAuthor}
+        </p>
+      </div>
 
-      {/* インジケーター */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2 pointer-events-none">
-        {seasons.map((_, i) => (
-          <div
-            key={i}
-            className="w-1 h-1 rounded-full transition-all duration-500"
-            style={{
-              background: i === currentIndex ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.3)",
-            }}
+      <div className="mt-10 flex gap-2">
+        {seasons.map((s, i) => (
+          <button
+            key={s.slug}
+            onClick={() => goTo(i)}
+            aria-label={s.labelJa}
+            className="h-1 w-1 rounded-full transition-all duration-500"
+            style={{ background: i === currentIndex ? "#404040" : "#d4d4d4" }}
           />
         ))}
       </div>
-    </div>
+    </main>
   );
 }
