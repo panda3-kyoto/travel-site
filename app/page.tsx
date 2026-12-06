@@ -30,7 +30,9 @@ export default function Home() {
   const [isMobile, setIsMobile] = useState(false);
   const [phase, setPhase] = useState<"text" | "fading" | "done">("text");
   const [planeIdx, setPlaneIdx] = useState(0);
-  const [hover, setHover] = useState<"daily" | "travel" | null>(null);
+  const [hoverKey, setHover] = useState<"daily" | "travel" | null>(null);
+  const [armed, setArmed] = useState<"daily" | "travel" | null>(null);
+  const [isTouch, setIsTouch] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -49,6 +51,18 @@ export default function Home() {
       clearTimeout(t2);
     };
   }, [router]);
+
+  useEffect(() => {
+    setIsTouch(window.matchMedia("(hover: none)").matches);
+  }, []);
+
+  // スマホ：1回目のタップで「触れた状態」にし、同じ所をもう1回タップで移動
+  const go = (k: "daily" | "travel") => {
+    const href = k === "travel" ? "/travel" : "/daily";
+    if (!isTouch || armed === k) return router.push(href);
+    setArmed(k);
+  };
+  const hover = armed ?? hoverKey;
 
   // 紙飛行機の中の写真をゆっくり切り替える
   useEffect(() => {
@@ -123,7 +137,12 @@ export default function Home() {
           }
         `}</style>
 
-        <svg viewBox="0 0 600 660" className="h-auto w-full max-w-[34rem] md:max-h-[80vh]" aria-label="home">
+        <svg
+          viewBox="0 0 600 660"
+          className="h-auto w-full max-w-[34rem] md:max-h-[80vh]"
+          aria-label="home"
+          onClick={() => isTouch && setArmed(null)}
+        >
           <defs>
             <clipPath id="planeClip">
               <path d="M0 24 L84 0 L46 62 L34 34 Z" />
@@ -132,9 +151,12 @@ export default function Home() {
 
           {/* 紙飛行機 → Travel（大きく・写真入り） */}
           <g
-            onClick={() => router.push("/travel")}
-            onMouseEnter={() => setHover("travel")}
-            onMouseLeave={() => setHover(null)}
+            onClick={(e) => {
+              e.stopPropagation();
+              go("travel");
+            }}
+            onMouseEnter={() => !isTouch && setHover("travel")}
+            onMouseLeave={() => !isTouch && setHover(null)}
             style={{
               cursor: "pointer",
               opacity: hover === "daily" ? 0.45 : 1,
@@ -201,9 +223,12 @@ export default function Home() {
           {/* 椅子に座って飛行機を眺める人 → Daily */}
           <g
             transform="translate(40 180) scale(1.5)"
-            onClick={() => router.push("/daily")}
-            onMouseEnter={() => setHover("daily")}
-            onMouseLeave={() => setHover(null)}
+            onClick={(e) => {
+              e.stopPropagation();
+              go("daily");
+            }}
+            onMouseEnter={() => !isTouch && setHover("daily")}
+            onMouseLeave={() => !isTouch && setHover(null)}
             style={{
               cursor: "pointer",
               opacity: hover === "travel" ? 0.4 : 1,
@@ -253,6 +278,12 @@ export default function Home() {
             Daily
           </text>
         </svg>
+
+        {isTouch && (
+          <p className="mt-2 h-5 text-center text-xs tracking-[0.2em] text-neutral-400">
+            {armed ? `${armed === "travel" ? "Travel" : "Daily"} ― もう一度タップで開く` : ""}
+          </p>
+        )}
       </main>
     </>
   );

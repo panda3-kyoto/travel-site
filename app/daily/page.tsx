@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Key = "movie" | "notes" | "music" | "book";
 
@@ -13,9 +13,32 @@ const ITEMS: Record<Key, { label: string; href: string; color: string }> = {
   book: { label: "Book", href: "/book", color: "#6a9a7a" },
 };
 
+// ズーム時に画面中央へ持ってくる各物の中心座標
+const CENTERS: Record<Key, [number, number]> = {
+  movie: [160, 165],
+  notes: [245, 360],
+  music: [490, 345],
+  book: [680, 340],
+};
+const ZOOM = 2.4;
+
 export default function DailyPage() {
   const router = useRouter();
-  const [hover, setHover] = useState<Key | null>(null);
+  const [hoverKey, setHover] = useState<Key | null>(null);
+  const [zoom, setZoom] = useState<Key | null>(null);
+  const [isTouch, setIsTouch] = useState(false);
+
+  useEffect(() => {
+    setIsTouch(window.matchMedia("(hover: none)").matches);
+  }, []);
+
+  // スマホ：1回目のタップでズーム、同じ物をもう1回タップで開く
+  const tap = (k: Key) => {
+    if (!isTouch) return router.push(ITEMS[k].href);
+    if (zoom === k) return router.push(ITEMS[k].href);
+    setZoom(k);
+  };
+  const hover = zoom ?? hoverKey;
 
   // 物ごとの線の見た目（触れると色が付く）
   const look = (k: Key) => {
@@ -30,9 +53,12 @@ export default function DailyPage() {
     };
   };
   const area = (k: Key) => ({
-    onClick: () => router.push(ITEMS[k].href),
-    onMouseEnter: () => setHover(k),
-    onMouseLeave: () => setHover(null),
+    onClick: (e: React.MouseEvent) => {
+      e.stopPropagation();
+      tap(k);
+    },
+    onMouseEnter: () => !isTouch && setHover(k),
+    onMouseLeave: () => !isTouch && setHover(null),
     style: { cursor: "pointer" } as React.CSSProperties,
     role: "link",
     "aria-label": ITEMS[k].label,
@@ -55,7 +81,21 @@ export default function DailyPage() {
       </header>
 
       <div className="mx-auto max-w-4xl">
-        <svg viewBox="0 0 800 500" className="h-auto w-full" aria-label="daily room">
+        <svg
+          viewBox="0 0 800 500"
+          className="h-auto w-full overflow-hidden"
+          aria-label="daily room"
+          onClick={() => isTouch && setZoom(null)}
+        >
+          <g
+            style={{
+              transformOrigin: "0 0",
+              transform: zoom
+                ? `translate(${400 - CENTERS[zoom][0] * ZOOM}px, ${250 - CENTERS[zoom][1] * ZOOM}px) scale(${ZOOM})`
+                : "translate(0px, 0px) scale(1)",
+              transition: "transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1)",
+            }}
+          >
           {/* 部屋（飾り）：窓・机・床 */}
           <g stroke="#e5e5e5" strokeWidth="1" fill="none">
             <rect x="570" y="80" width="130" height="150" />
@@ -146,20 +186,15 @@ export default function DailyPage() {
             </g>
             <text x="680" y="494" textAnchor="middle" style={labelStyle("book")}>Book</text>
           </g>
+          </g>
         </svg>
 
-        {/* スマホ用：文字でも選べる */}
-        <nav className="mt-10 flex flex-wrap justify-center gap-x-10 gap-y-4 md:hidden">
-          {(Object.keys(ITEMS) as Key[]).map((k) => (
-            <Link
-              key={k}
-              href={ITEMS[k].href}
-              className="text-sm tracking-[0.12em] uppercase text-neutral-700 transition-all duration-300 hover:font-semibold"
-            >
-              {ITEMS[k].label}
-            </Link>
-          ))}
-        </nav>
+        {isTouch && (
+          <p className="mt-4 h-5 text-center text-xs tracking-[0.2em] text-neutral-400">
+            {zoom ? `${ITEMS[zoom].label} ― もう一度タップで開く` : "触れてみてください"}
+          </p>
+        )}
+
       </div>
     </main>
   );
