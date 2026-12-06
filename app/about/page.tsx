@@ -35,7 +35,7 @@ export default function AboutPage() {
         <div className="mt-16 space-y-4">
           <p className="text-xs text-neutral-400 tracking-[0.12em] uppercase mb-6">Gear</p>
           <div className="space-y-2 text-sm text-neutral-600">
-            <p>FUJIFILM XT30-iii</p>
+            <p>FUJIFILM X-T30 iii</p>
             <p>Canon EOS Kiss X10</p>
             <p>iPhone 16</p>
           </div>
