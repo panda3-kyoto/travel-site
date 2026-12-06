@@ -191,7 +191,7 @@ export default function DailyPage() {
 
         {isTouch && (
           <p className="mt-4 h-5 text-center text-xs tracking-[0.2em] text-neutral-400">
-            {zoom ? `${ITEMS[zoom].label} ― もう一度タップで開く` : "触れてみてください"}
+            {zoom ? `${ITEMS[zoom].label} — tap again to open` : "Tap to explore"}
           </p>
         )}
 

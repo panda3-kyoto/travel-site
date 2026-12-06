@@ -281,7 +281,7 @@ export default function Home() {
 
         {isTouch && (
           <p className="mt-2 h-5 text-center text-xs tracking-[0.2em] text-neutral-400">
-            {armed ? `${armed === "travel" ? "Travel" : "Daily"} ― もう一度タップで開く` : ""}
+            {armed ? `${armed === "travel" ? "Travel" : "Daily"} — tap again to open` : ""}
           </p>
         )}
       </main>
