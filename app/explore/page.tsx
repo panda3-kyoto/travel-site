@@ -16,7 +16,7 @@ type FloatingItem = {
 
 const items = [
   { id: "home", label: "Home", href: "/" },
-  { id: "world-map", label: "World Map", href: "/world-map" },
+  { id: "world-map", label: "Travel", href: "/travel" },
   { id: "random", label: "Random", href: "/random" },
   { id: "notes", label: "Notes", href: "/notes" },
   { id: "movie", label: "Movie", href: "/movie" },

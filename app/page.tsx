@@ -1,35 +1,36 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import ViewOverlay from "./components/ViewOverlay";
 import { posts } from "../data/posts";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
+// イントロ用：国をひと巡りずつ回して1枚ずつ選ぶ（固定・毎回同じ・同じ国が偏らない）
+const byCountry: Record<string, typeof posts> = {};
 const countryOrder: string[] = [];
-const groupedByCountry: Record<string, typeof posts> = {};
-
 for (const post of posts) {
-  if (!groupedByCountry[post.country]) {
-    groupedByCountry[post.country] = [];
+  if (!byCountry[post.country]) {
+    byCountry[post.country] = [];
     countryOrder.push(post.country);
   }
-  groupedByCountry[post.country].push(post);
+  byCountry[post.country].push(post);
 }
-
-// イントロ用：国をひと巡りずつ回して1枚ずつ選ぶ（固定・毎回同じ・同じ国が偏らない）
 const covers: string[] = [];
 for (let round = 0; covers.length < posts.length; round++) {
   for (const country of countryOrder) {
-    const post = groupedByCountry[country][round];
+    const post = byCountry[country][round];
     if (post) covers.push(post.cover);
   }
 }
 
+// 紙飛行機の中に入れる写真（固定・国が偏らない）
+const planeCovers = covers.slice(0, 6);
+
 export default function Home() {
   const [isMobile, setIsMobile] = useState(false);
   const [phase, setPhase] = useState<"text" | "fading" | "done">("text");
+  const [planeIdx, setPlaneIdx] = useState(0);
+  const [hover, setHover] = useState<"daily" | "travel" | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -41,12 +42,6 @@ export default function Home() {
     }
     sessionStorage.setItem("visited", "true");
 
-    if (mobile) {
-      // スマホ：イントロのあとホームを見せずに /random へ（オーバーレイを残したまま遷移）
-      const t = setTimeout(() => router.replace("/random"), 4000);
-      return () => clearTimeout(t);
-    }
-
     const t1 = setTimeout(() => setPhase("fading"), 4000);
     const t2 = setTimeout(() => setPhase("done"), 5400);
     return () => {
@@ -54,6 +49,13 @@ export default function Home() {
       clearTimeout(t2);
     };
   }, [router]);
+
+  // 紙飛行機の中の写真をゆっくり切り替える
+  useEffect(() => {
+    if (planeCovers.length < 2) return;
+    const t = setInterval(() => setPlaneIdx((i) => (i + 1) % planeCovers.length), 3800);
+    return () => clearInterval(t);
+  }, []);
 
   // スマホは2列×4行=8枚、PCは4列×3行=12枚（画面いっぱいに敷き詰める）
   const bgCovers = isMobile ? covers.slice(0, 8) : covers.slice(0, 12);
@@ -113,96 +115,144 @@ export default function Home() {
         </div>
       )}
 
-      <main className="min-h-screen bg-white text-neutral-900 px-6 py-6 md:px-8 md:py-8">
-        <header className="mb-10 flex items-center justify-between">
-          <h1 className="text-sm tracking-[0.12em] uppercase">Travel Notes</h1>
-          <Link href="/world-map" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">World Map</Link>
-        </header>
+      <main className="flex min-h-[calc(100vh-5rem)] flex-col items-center justify-center bg-white px-4 py-6">
+        <style>{`
+          @keyframes planeFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(6px, -9px) rotate(1.5deg); }
+          }
+        `}</style>
 
-        {/* PC：グリッドレイアウト */}
-        <section className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-          {posts.map((post, index) => (
-            <Link key={post.slug} href={`/posts/${post.slug}`} className="group block">
-              <div className="relative aspect-[3/2] overflow-hidden bg-neutral-100">
-                <div
-                  className="absolute inset-0 drift"
+        <svg viewBox="0 0 600 660" className="h-auto w-full max-w-[34rem] md:max-h-[80vh]" aria-label="home">
+          <defs>
+            <clipPath id="planeClip">
+              <path d="M0 24 L84 0 L46 62 L34 34 Z" />
+            </clipPath>
+          </defs>
+
+          {/* 紙飛行機 → Travel（大きく・写真入り） */}
+          <g
+            onClick={() => router.push("/travel")}
+            onMouseEnter={() => setHover("travel")}
+            onMouseLeave={() => setHover(null)}
+            style={{
+              cursor: "pointer",
+              opacity: hover === "daily" ? 0.45 : 1,
+              transition: "opacity 0.6s ease",
+            }}
+            role="link"
+            aria-label="Travel"
+          >
+            <rect x="285" y="70" width="290" height="250" fill="transparent" />
+            <g transform="translate(300 100)">
+              <g style={{ animation: "planeFloat 8s ease-in-out infinite" }}>
+                <g
                   style={{
-                    animationDuration: `${12 + index * 2}s`,
-                    animationDelay: `${index * 0.4}s`,
+                    transform: hover === "travel" ? "scale(1.05)" : "scale(1)",
+                    transformOrigin: "126px 93px",
+                    transition: "transform 0.8s ease",
                   }}
                 >
-                  <Image
-                    src={post.cover}
-                    alt={post.title}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 1200px) 50vw, 33vw"
-                    priority={index === 0}
-                  />
-                </div>
-                <div className="absolute inset-0 bg-black/10 transition-colors duration-700 group-hover:bg-black/40" />
-                <ViewOverlay position="bottom" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center">
-                    <h2 className="text-white/80 text-lg tracking-[0.08em] font-light">{post.title}</h2>
-                    <p className="mt-1 text-white/60 text-sm tracking-[0.06em]">{post.country}</p>
-                  </div>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </section>
-
-        {/* スマホ：国別横スクロール */}
-        <div className="md:hidden space-y-10">
-          {countryOrder.map((country) => (
-            <section key={country}>
-              <p className="text-xs text-neutral-400 tracking-[0.12em] uppercase mb-4">
-                {country}
-              </p>
-              <div
-                className="flex gap-3 overflow-x-auto pb-2"
-                style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-              >
-                {groupedByCountry[country].map((post, index) => (
-                  <Link
-                    key={post.slug}
-                    href={`/posts/${post.slug}`}
-                    className="group flex-shrink-0 block"
-                    style={{ width: "60vw" }}
-                  >
-                    <div className="relative aspect-[3/2] overflow-hidden bg-neutral-100">
-                      <div
-                        className="absolute inset-0 drift"
-                        style={{
-                          animationDuration: `${12 + index * 2}s`,
-                          animationDelay: `${index * 0.4}s`,
-                        }}
-                      >
-                        <Image
-                          src={post.cover}
-                          alt={post.title}
-                          fill
-                          className="object-cover"
-                          sizes="60vw"
+                  <g transform="scale(3)">
+                    <g clipPath="url(#planeClip)">
+                      {planeCovers.map((src, i) => (
+                        <image
+                          key={src}
+                          href={src}
+                          x="0"
+                          y="0"
+                          width="84"
+                          height="62"
+                          preserveAspectRatio="xMidYMid slice"
+                          style={{
+                            opacity: i === planeIdx ? 1 : 0,
+                            transition: "opacity 1.6s ease-in-out",
+                          }}
                         />
-                      </div>
-                      <div className="absolute inset-0 bg-black/10 transition-colors duration-700 group-hover:bg-black/40" />
-                <ViewOverlay position="bottom" />
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="text-center">
-                          <h2 className="text-white/80 text-sm tracking-[0.08em] font-light">
-                            {post.title}
-                          </h2>
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+                      ))}
+                      {/* 折り目の陰影 */}
+                      <path d="M84 0 L46 62 L34 34 Z" fill="rgba(0,0,0,0.12)" />
+                      <path d="M0 24 L84 0 L34 34 Z" fill={hover === "travel" ? "rgba(255,255,255,0)" : "rgba(255,255,255,0.08)"} style={{ transition: "fill 0.8s ease" }} />
+                    </g>
+                    <path
+                      d="M0 24 L84 0 L46 62 L34 34 Z"
+                      fill="none"
+                      stroke={hover === "travel" ? "#7090a0" : "#8a8a8a"}
+                      strokeWidth="0.35"
+                      strokeLinejoin="round"
+                    />
+                    <path d="M34 34 L84 0" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="0.3" />
+                    <path d="M34 34 L40 52" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="0.25" />
+                  </g>
+                </g>
+              </g>
+            </g>
+            <text
+              x="426" y="318" textAnchor="middle"
+              style={{
+                fontFamily: "var(--font-serif)", fontSize: 14, letterSpacing: "0.4em",
+                fill: hover === "travel" ? "#7090a0" : "#8a8a8a", transition: "fill 0.6s ease",
+              }}
+            >
+              Travel
+            </text>
+          </g>
+
+          {/* 椅子に座って飛行機を眺める人 → Daily */}
+          <g
+            transform="translate(40 180) scale(1.5)"
+            onClick={() => router.push("/daily")}
+            onMouseEnter={() => setHover("daily")}
+            onMouseLeave={() => setHover(null)}
+            style={{
+              cursor: "pointer",
+              opacity: hover === "travel" ? 0.4 : 1,
+              transition: "opacity 0.6s ease",
+            }}
+            role="link"
+            aria-label="Daily"
+          >
+            <rect x="0" y="50" width="170" height="260" fill="transparent" />
+            <g
+              stroke={hover === "daily" ? "#171717" : "#b5b5b5"}
+              strokeWidth="1.3"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              fill={hover === "daily" ? "rgba(23,23,23,0.04)" : "none"}
+              style={{ transition: "all 0.6s ease" }}
+            >
+              {/* 椅子 */}
+              <path d="M18 112 L18 292" fill="none" />
+              <path d="M18 204 L112 204" fill="none" />
+              <path d="M112 204 L112 292" fill="none" />
+              <path d="M14 112 L26 112" fill="none" />
+              {/* 体 */}
+              <path d="M38 198 L42 128 Q55 118 68 128 L66 198 Z" />
+              <path d="M56 119 L58 106" fill="none" />
+              <g transform="rotate(-18 58 106)">
+                <circle cx="62" cy="80" r="25" />
+                <circle cx="76" cy="76" r="1.6" fill={hover === "daily" ? "#171717" : "#b5b5b5"} stroke="none" />
+                <path d="M85 80 L88 85 L84 86" fill="none" />
+              </g>
+              {/* 腕 */}
+              <path d="M62 132 L72 172 L108 186" fill="none" />
+              {/* 脚 */}
+              <path d="M62 190 L124 190 Q133 190 133 198 Q133 206 124 206 L50 206 Z" />
+              <path d="M122 206 L122 284 L136 284 L136 206" />
+              <ellipse cx="142" cy="290" rx="17" ry="6" />
+            </g>
+          </g>
+          <line x1="20" y1="622" x2="290" y2="622" stroke="#ececec" strokeWidth="1" />
+          <text
+            x="155" y="648" textAnchor="middle"
+            style={{
+              fontFamily: "var(--font-serif)", fontSize: 12, letterSpacing: "0.4em",
+              fill: hover === "daily" ? "#171717" : "#b5b5b5", transition: "fill 0.6s ease",
+            }}
+          >
+            Daily
+          </text>
+        </svg>
       </main>
     </>
   );

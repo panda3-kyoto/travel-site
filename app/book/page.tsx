@@ -59,7 +59,7 @@ groups.sort((a, b) => a.author.localeCompare(b.author, "ja"));
     <main className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10">
       <header className="mb-16 flex items-center justify-between">
         <h1 className="text-sm tracking-[0.12em] uppercase">Book</h1>
-        <Link href="/" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">Home</Link>
+        <Link href="/daily" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">Daily</Link>
       </header>
 
       {loading ? (

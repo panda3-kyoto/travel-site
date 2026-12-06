@@ -47,7 +47,6 @@ export default function Sidebar() {
   const [open, setOpen] = useState(false);
   const [travelOpen, setTravelOpen] = useState(false);
   const [dailyOpen, setDailyOpen] = useState(false);
-  const [mapOpen, setMapOpen] = useState(false);
   const [openContinent, setOpenContinent] = useState<string | null>(null);
   const [openCountry, setOpenCountry] = useState<string | null>(null);
   const close = () => setOpen(false);
@@ -77,30 +76,35 @@ export default function Sidebar() {
           </button>
 
           <nav className="space-y-8">
+            {/* HOME */}
+            <div>
+              <Link href="/" onClick={close} className={linkCls}>Home</Link>
+            </div>
+
             {/* TRAVEL */}
             <div>
               <div className="flex items-center justify-between">
-                <button onClick={() => setTravelOpen(!travelOpen)} className={linkCls}>
+                <Link href="/travel" onClick={close} className={linkCls}>
                   Travel
-                </button>
+                </Link>
                 <Toggle open={travelOpen} onClick={() => setTravelOpen(!travelOpen)} label="toggle travel" />
               </div>
 
               {travelOpen && (
                 <div className="mt-5 ml-3 space-y-4">
                   <div>
-                    <Link href="/" onClick={close} className={subLinkCls}>Home</Link>
+                    <Link href="/all" onClick={close} className={subLinkCls}>All</Link>
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between">
-                      <Link href="/world-map" onClick={close} className={subLinkCls}>
-                        World Map
-                      </Link>
-                      <Toggle open={mapOpen} onClick={() => setMapOpen(!mapOpen)} label="toggle countries" />
-                    </div>
+                    <Link href="/random" onClick={close} className={subLinkCls}>Random</Link>
+                  </div>
+                  <div>
+                    <Link href="/explore" onClick={close} className={subLinkCls}>Explore</Link>
+                  </div>
 
-                    {mapOpen && (
+                  <div className="pt-2">
+                    <p className="mb-3 text-[10px] tracking-[0.3em] uppercase text-neutral-400">Countries</p>
                       <div className="mt-4 ml-3 space-y-3">
                         {continents.map((continent) => (
                           <div key={continent.name}>
@@ -155,14 +159,7 @@ export default function Sidebar() {
                           </div>
                         ))}
                       </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <Link href="/random" onClick={close} className={subLinkCls}>Random</Link>
-                  </div>
-                  <div>
-                    <Link href="/explore" onClick={close} className={subLinkCls}>Explore</Link>
+                    
                   </div>
                 </div>
               )}
@@ -171,9 +168,9 @@ export default function Sidebar() {
             {/* DAILY */}
             <div>
               <div className="flex items-center justify-between">
-                <button onClick={() => setDailyOpen(!dailyOpen)} className={linkCls}>
+                <Link href="/daily" onClick={close} className={linkCls}>
                   Daily
-                </button>
+                </Link>
                 <Toggle open={dailyOpen} onClick={() => setDailyOpen(!dailyOpen)} label="toggle daily" />
               </div>
 

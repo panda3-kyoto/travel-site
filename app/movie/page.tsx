@@ -21,7 +21,6 @@ const movieIds = [
   "30020", //桜桃の味
   "965150", //aftersun
   "116745", //LIFE!
-  "1462735", //旅と日々
   "595875", //adam
   "37280",//オトナ帝国
   "117084",//戦国大合戦
@@ -78,7 +77,7 @@ export default function MoviePage() {
     <main className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10">
       <header className="mb-16 flex items-center justify-between">
         <h1 className="text-sm tracking-[0.12em] uppercase">Movie</h1>
-        <Link href="/" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">Home</Link>
+        <Link href="/daily" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">Daily</Link>
       </header>
 
       {loading ? (

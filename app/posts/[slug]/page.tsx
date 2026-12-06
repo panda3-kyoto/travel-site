@@ -31,8 +31,8 @@ export default async function PostPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10">
       <header className="mb-20 flex items-center justify-between">
-        <Link href="/" className="text-sm tracking-[0.12em] uppercase transition-all duration-300 hover:font-semibold">
-          Travel Notes
+        <Link href="/travel" className="text-sm tracking-[0.12em] uppercase transition-all duration-300 hover:font-semibold">
+          Travel
         </Link>
         <Link href="/" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">
           Home
@@ -84,7 +84,7 @@ export default async function PostPage({ params }: Props) {
           <div key={photo.slug} className="mb-16 break-inside-avoid">
             <div className={`${getWidthClass(photo.size)} ${getAlignClass(index)}`}>
               <Link href={`/photos/${post.slug}/${photo.slug}`} className="group block">
-                <div className="translate-y-0 transition duration-700 ease-in-out group-hover:-translate-y-1">
+                <div className="relative translate-y-0 transition duration-700 ease-in-out group-hover:-translate-y-1">
                   <img
                     src={photo.image}
                     alt={photo.alt}

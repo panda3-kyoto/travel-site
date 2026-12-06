@@ -39,8 +39,8 @@ export default async function NotesPage() {
   return (
     <main className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10">
       <header className="mb-20 flex items-center justify-between">
-        <Link href="/" className="text-sm tracking-[0.12em] uppercase transition-all duration-300 hover:font-semibold">
-          Travel Notes
+        <Link href="/daily" className="text-sm tracking-[0.12em] uppercase transition-all duration-300 hover:font-semibold">
+          Daily
         </Link>
       </header>
 
