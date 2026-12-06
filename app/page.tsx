@@ -7,9 +7,6 @@ import { posts } from "../data/posts";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-// 各都市のcoverだけを固定順で使う（軽い・毎回同じ）
-const covers = posts.map((p) => p.cover);
-
 const countryOrder: string[] = [];
 const groupedByCountry: Record<string, typeof posts> = {};
 
@@ -21,9 +18,18 @@ for (const post of posts) {
   groupedByCountry[post.country].push(post);
 }
 
+// イントロ用：国をひと巡りずつ回して1枚ずつ選ぶ（固定・毎回同じ・同じ国が偏らない）
+const covers: string[] = [];
+for (let round = 0; covers.length < posts.length; round++) {
+  for (const country of countryOrder) {
+    const post = groupedByCountry[country][round];
+    if (post) covers.push(post.cover);
+  }
+}
+
 export default function Home() {
-  const [phase, setPhase] = useState<"text" | "fading" | "done">("text");
   const [isMobile, setIsMobile] = useState(false);
+  const [phase, setPhase] = useState<"text" | "fading" | "done">("text");
   const router = useRouter();
 
   useEffect(() => {
@@ -49,37 +55,35 @@ export default function Home() {
     };
   }, [router]);
 
-  // スマホは2列×7行=14枚、PCは6列×5行=30枚
-  const bgCovers = isMobile ? covers.slice(0, 14) : covers.slice(0, 30);
+  // スマホは2列×4行=8枚、PCは4列×3行=12枚（画面いっぱいに敷き詰める）
+  const bgCovers = isMobile ? covers.slice(0, 8) : covers.slice(0, 12);
 
   return (
     <>
       {phase !== "done" && (
         <div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white"
           style={{
             opacity: phase === "fading" ? 0 : 1,
             transition: phase === "fading" ? "opacity 1.4s ease-in-out" : "none",
           }}
         >
-          {/* 背景グリッド */}
-          <div className="absolute inset-0 grid grid-cols-2 md:grid-cols-6 content-start gap-0 overflow-hidden">
+          {/* 背景グリッド：画面の高さに合わせて行を伸ばし、すき間を作らない */}
+          <div className="absolute inset-0 grid grid-cols-2 grid-rows-4 md:grid-cols-4 md:grid-rows-3 overflow-hidden bg-white">
             {bgCovers.map((src, i) => (
-              <div key={i} className="relative aspect-[3/2] overflow-hidden">
+              <div key={i} className="relative overflow-hidden bg-white">
                 <img
                   src={src}
                   alt=""
                   decoding="async"
-                  className="w-full h-full object-cover"
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
               </div>
             ))}
           </div>
 
-          {/* オーバーレイ */}
           <div className="absolute inset-0 bg-black/50" />
 
-          {/* テキスト */}
           <div className="relative z-10 flex flex-col items-center">
             <p
               style={{
