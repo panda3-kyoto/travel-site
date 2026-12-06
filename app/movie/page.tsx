@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import MovieGrid from "./MovieGrid";
 
 type Movie = {
   id: number;
   title: string;
   poster_path: string;
+  release_date?: string;
+  runtime?: number;
 };
 
 // TMDBのIDをここに追加
@@ -20,6 +23,7 @@ const movieIds = [
   "11220", //天使の涙
   "30020", //桜桃の味
   "965150", //aftersun
+  "1462735", //旅と日々
   "116745", //LIFE!
   "595875", //adam
   "37280",//オトナ帝国
@@ -83,26 +87,7 @@ export default function MoviePage() {
       {loading ? (
         <p className="text-xs text-neutral-400 tracking-[0.1em]">Loading...</p>
       ) : (
-        <section className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-          {movies.map((movie) => (
-            <div key={movie.id} className="block">
-              <div className="aspect-[2/3] overflow-hidden bg-neutral-100">
-                {movie.poster_path ? (
-                  <img
-                    src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-                    alt={movie.title}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <p className="text-xs text-neutral-400">{movie.title}</p>
-                  </div>
-                )}
-              </div>
-              <p className="mt-2 text-xs text-neutral-700 tracking-[0.04em]">{movie.title}</p>
-            </div>
-          ))}
-        </section>
+        <MovieGrid movies={movies} />
       )}
     </main>
   );
