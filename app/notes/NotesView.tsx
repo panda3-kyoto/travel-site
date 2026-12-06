@@ -25,18 +25,23 @@ export default function NotesView({ notes }: { notes: NoteItem[] }) {
   const partProps = (name: string) => {
     const on = active === name || hover === name;
     const color = TAGS.find((t) => t.name === name)!.color;
+    // 最初から薄い色を付けておき、触れる／選ぶと濃くなる
     return {
-      stroke: on ? color : "#a3a3a3",
-      fill: on ? color : "none",
-      fillOpacity: on ? 0.35 : 0,
-      strokeWidth: 1,
+      stroke: color,
+      strokeOpacity: on ? 1 : 0.55,
+      fill: color,
+      fillOpacity: on ? 0.5 : 0.14,
+      strokeWidth: on ? 1.5 : 1,
       style: { transition: "all 0.5s ease" },
     };
   };
   const hit = (name: string) => ({
     fill: "transparent",
     style: { cursor: "pointer" } as React.CSSProperties,
-    onClick: () => toggle(name),
+    onClick: (e: React.MouseEvent) => {
+      e.stopPropagation();
+      toggle(name);
+    },
     onMouseEnter: () => setHover(name),
     onMouseLeave: () => setHover(null),
   });
@@ -57,7 +62,10 @@ export default function NotesView({ notes }: { notes: NoteItem[] }) {
   return (
     <div className="flex flex-col gap-12 md:flex-row md:gap-24">
       {/* 人型 */}
-      <aside className="md:sticky md:top-28 md:self-start flex flex-col items-center md:items-start">
+      <aside
+        className="md:sticky md:top-28 md:self-start flex flex-col items-center md:items-start"
+        onClick={() => setActive(null)}
+      >
         <svg viewBox="0 0 200 420" className="h-72 md:h-[26rem] w-auto" aria-label="tag selector">
           {/* 頭 */}
           <circle cx="100" cy="50" r="34" {...partProps("思考")} />
@@ -108,7 +116,10 @@ export default function NotesView({ notes }: { notes: NoteItem[] }) {
           {TAGS.map((t) => (
             <button
               key={t.name}
-              onClick={() => toggle(t.name)}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggle(t.name);
+              }}
               className={`flex items-center gap-2 text-xs tracking-[0.08em] transition-all duration-300 hover:font-semibold ${
                 active === t.name ? "font-semibold text-neutral-900" : "text-neutral-500"
               }`}
@@ -120,7 +131,10 @@ export default function NotesView({ notes }: { notes: NoteItem[] }) {
         </div>
         {active && (
           <button
-            onClick={() => setActive(null)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setActive(null);
+            }}
             className="mt-4 text-xs tracking-[0.12em] uppercase text-neutral-400 transition-all duration-300 hover:text-neutral-900 hover:font-semibold"
           >
             すべて
