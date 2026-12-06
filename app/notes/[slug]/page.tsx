@@ -66,6 +66,24 @@ export default async function NotePage({ params }: Props) {
                 </h2>
               );
             }
+            if (b.type === "image") {
+              const caption = (b.image?.caption ?? []).map((t: any) => t.plain_text).join("");
+              return (
+                <figure key={b.id} className="my-10">
+                  <img
+                    src={`/api/notion-image/${b.id}`}
+                    alt={caption}
+                    loading="lazy"
+                    className="block h-auto w-full"
+                  />
+                  {caption && (
+                    <figcaption className="mt-3 text-xs tracking-[0.06em] text-neutral-400">
+                      {caption}
+                    </figcaption>
+                  )}
+                </figure>
+              );
+            }
             if (b.type === "divider") return <hr key={b.id} className="border-neutral-200" />;
             return null;
           })}

@@ -1,8 +1,7 @@
 import Link from "next/link";
+import NotesView, { type NoteItem } from "./NotesView";
 
 export const revalidate = 60;
-
-type NoteItem = { id: string; title: string; date: string };
 
 async function getNotes(): Promise<NoteItem[]> {
   const res = await fetch(
@@ -29,6 +28,7 @@ async function getNotes(): Promise<NoteItem[]> {
       id: p.id,
       title: titleProp?.title?.map((t: any) => t.plain_text).join("") ?? "",
       date: p.properties.Date?.date?.start ?? "",
+      tags: (p.properties.Tag?.multi_select ?? []).map((t: any) => t.name as string),
     };
   });
 }
@@ -44,18 +44,9 @@ export default async function NotesPage() {
         </Link>
       </header>
 
-      <section className="max-w-2xl">
+      <section>
         <h1 className="text-3xl font-light tracking-[0.04em] mb-16">雑記</h1>
-        <div className="space-y-12">
-          {notes.map((note) => (
-            <Link key={note.id} href={`/notes/${note.id}`} className="block group">
-              <p className="text-xs text-neutral-400 tracking-[0.08em] mb-2">{note.date}</p>
-              <h2 className="text-lg font-light tracking-[0.03em] text-neutral-800 group-hover:opacity-60 transition">
-                {note.title}
-              </h2>
-            </Link>
-          ))}
-        </div>
+        <NotesView notes={notes} />
       </section>
     </main>
   );
