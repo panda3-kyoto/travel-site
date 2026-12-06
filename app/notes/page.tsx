@@ -38,16 +38,14 @@ export default async function NotesPage() {
 
   return (
     <main className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10">
-      <header className="mb-20 flex items-center justify-between">
-        <Link href="/daily" className="text-sm tracking-[0.12em] uppercase transition-all duration-300 hover:font-semibold">
+      <header className="mb-16 flex items-center justify-between">
+        <h1 className="text-sm tracking-[0.12em] uppercase">Notes</h1>
+        <Link href="/daily" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">
           Daily
         </Link>
       </header>
 
-      <section>
-        <h1 className="text-3xl font-light tracking-[0.04em] mb-16">雑記</h1>
-        <NotesView notes={notes} />
-      </section>
+      <NotesView notes={notes} />
     </main>
   );
 }

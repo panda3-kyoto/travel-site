@@ -108,13 +108,23 @@ export default function DailyPage() {
               transition: "transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1)",
             }}
           >
-          {/* 部屋（飾り）：窓・机・床 */}
+          {/* 部屋（飾り）：床 */}
           <g stroke="#e5e5e5" strokeWidth="1" fill="none">
-            <rect x="570" y="80" width="130" height="150" />
-            <line x1="635" y1="80" x2="635" y2="230" />
-            <line x1="570" y1="155" x2="700" y2="155" />
             <line x1="20" y1="470" x2="780" y2="470" />
           </g>
+          {/* 窓（二重の枠）と、京都タワー */}
+          <g transform="translate(570 80)" fill="none" strokeLinejoin="round" strokeWidth="1">
+            <rect x="0" y="0" width="130" height="150" stroke="#e5e5e5" />
+            <rect x="7" y="7" width="116" height="136" stroke="#d4d4d4" />
+            <g transform="translate(0 0)" stroke="#bdbdbd">
+              <path d="M54 120 L60 62 L70 62 L76 120" />
+              <path d="M60 62 L56 50 L74 50 L70 62" />
+              <ellipse cx="65" cy="45" rx="13" ry="6.5" />
+              <line x1="65" y1="38.5" x2="65" y2="16" />
+            </g>
+            <path d="M32 143 L32 122 L98 122 L98 143" stroke="#d4d4d4" />
+          </g>
+          {/* 机 */}
           <g stroke="#a3a3a3" strokeWidth="1" fill="none">
             <line x1="60" y1="380" x2="740" y2="380" />
             <rect x="60" y="380" width="680" height="10" />

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import BookShelf from "./BookShelf";
 
 type Book = {
   isbn: string;
@@ -25,6 +26,9 @@ const isbns: string[] = [
   "9784093886444", // タヒ
 ];
 
+// 一言メモ（任意）:  "ISBN": "メモ",
+const memos: Record<string, string> = {};
+
 export default function BookPage() {
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,18 +47,6 @@ export default function BookPage() {
     fetchBooks();
   }, []);
 
-  // 著者ごとにまとめる（最初に出てきた順）
-  const groups: { author: string; books: Book[] }[] = [];
-  for (const book of books) {
-    const author = book.author.replace(/,/g, " ").trim() || "—";
-    let g = groups.find((x) => x.author === author);
-    if (!g) {
-      g = { author, books: [] };
-      groups.push(g);
-    }
-    g.books.push(book);
-  }
-groups.sort((a, b) => a.author.localeCompare(b.author, "ja"));
   return (
     <main className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10">
       <header className="mb-16 flex items-center justify-between">
@@ -65,32 +57,8 @@ groups.sort((a, b) => a.author.localeCompare(b.author, "ja"));
       {loading ? (
         <p className="text-xs text-neutral-400 tracking-[0.1em]">Loading...</p>
       ) : (
-        <section className="max-w-2xl space-y-14">
-          {groups.map((g) => (
-            <div key={g.author}>
-              <h2
-                className="text-xs tracking-[0.2em] text-neutral-400 mb-5"
-                style={{ fontFamily: "var(--font-serif)" }}
-              >
-                {g.author}
-              </h2>
-              <ul className="space-y-3">
-                {g.books.map((book) => (
-                  <li key={book.isbn}>
-                    <a
-                      href={`https://www.amazon.co.jp/s?k=${book.isbn}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-base font-light tracking-[0.04em] text-neutral-800 transition hover:opacity-60"
-                      style={{ fontFamily: "var(--font-serif)" }}
-                    >
-                      {book.title.replace(/\.\s*/g, " ")}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <section className="max-w-2xl">
+          <BookShelf books={books} memos={memos} />
         </section>
       )}
     </main>

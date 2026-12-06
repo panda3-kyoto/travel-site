@@ -70,6 +70,114 @@ const continents = continentOrder
   }))
   .filter((c) => c.countries.length > 0);
 
+// 地図の下に出す、都市のカルーセル（写真つき・下にドット）
+function CityCarousel({
+  posts: list,
+  onHover,
+}: {
+  posts: typeof posts;
+  onHover: (slug: string | null) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [idx, setIdx] = useState(0);
+
+  const onScroll = () => {
+    const el = ref.current;
+    if (!el) return;
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    let best = 0;
+    let bestDist = Infinity;
+    Array.from(el.children).forEach((c, i) => {
+      const h = c as HTMLElement;
+      const d = Math.abs(h.offsetLeft + h.offsetWidth / 2 - mid);
+      if (d < bestDist) {
+        bestDist = d;
+        best = i;
+      }
+    });
+    setIdx(best);
+  };
+
+  const goTo = (i: number) => {
+    const el = ref.current;
+    const target = el?.children[Math.max(0, Math.min(list.length - 1, i))] as HTMLElement | undefined;
+    target?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  };
+
+  const many = list.length > 1;
+
+  return (
+    <div className="relative mt-5">
+      <div
+        ref={ref}
+        onScroll={onScroll}
+        className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50%-31vw)] pb-1 md:px-[calc(50%-8rem)]"
+        style={{ scrollbarWidth: "none" }}
+      >
+        {list.map((post) => (
+          <Link
+            key={post.slug}
+            href={`/posts/${post.slug}`}
+            onMouseEnter={() => onHover(post.slug)}
+            onMouseLeave={() => onHover(null)}
+            className="group relative block aspect-[3/2] w-[62vw] flex-none snap-center overflow-hidden md:w-64"
+          >
+            <img
+              src={post.cover}
+              alt={post.title}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-white/50 transition-all duration-500 group-hover:bg-white/20" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <p className="text-xs tracking-[0.12em] text-neutral-700 transition-all duration-300 group-hover:font-semibold">
+                {post.title}
+              </p>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      {many && (
+        <>
+          {/* PC：左右の矢印 */}
+          <button
+            onClick={() => goTo(idx - 1)}
+            aria-label="previous"
+            className={`absolute left-0 top-[42%] hidden -translate-y-1/2 px-1 text-xl font-light text-neutral-400 transition hover:text-neutral-900 md:block ${
+              idx === 0 ? "pointer-events-none opacity-0" : ""
+            }`}
+          >
+            ‹
+          </button>
+          <button
+            onClick={() => goTo(idx + 1)}
+            aria-label="next"
+            className={`absolute right-0 top-[42%] hidden -translate-y-1/2 px-1 text-xl font-light text-neutral-400 transition hover:text-neutral-900 md:block ${
+              idx === list.length - 1 ? "pointer-events-none opacity-0" : ""
+            }`}
+          >
+            ›
+          </button>
+
+          {/* 都市の数だけドット */}
+          <div className="mt-4 flex justify-center gap-2.5">
+            {list.map((post, i) => (
+              <button
+                key={post.slug}
+                onClick={() => goTo(i)}
+                aria-label={post.title}
+                className={`h-1.5 w-1.5 rounded-full transition-all duration-500 ${
+                  i === idx ? "bg-neutral-800" : "bg-neutral-300"
+                }`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 const defaultView: CountryCenter = { center: [30, 20], zoom: 1 };
 
 export default function TravelPage() {
@@ -121,7 +229,12 @@ export default function TravelPage() {
   }, [selected]);
 
   return (
-    <main className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10">
+    <main
+      className="min-h-screen bg-white text-neutral-900 px-8 py-8 md:px-12 md:py-10"
+      onClick={() => {
+        if (selected) setSelected(null);
+      }}
+    >
       <section className="mb-8 w-full flex items-center justify-between">
         <h1 className="text-sm tracking-[0.12em] uppercase">Travel</h1>
         <div className="flex items-center gap-6">
@@ -138,7 +251,7 @@ export default function TravelPage() {
       </section>
 
       <div
-        className="relative w-full"
+        className="relative mx-auto w-full md:max-w-xl"
         onClick={() => {
           if (selected) setSelected(null);
         }}
@@ -235,11 +348,14 @@ export default function TravelPage() {
           </ZoomableGroup>
         </ComposableMap>
 
-        {/* 地図で国を選んだら、地図のすぐ下に国名と都市を表示 */}
+        <style>{`@keyframes travelfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}`}</style>
+
+        {/* 地図で国を選んだら、地図のすぐ下に国名と、都市のカルーセルを表示 */}
         {selectedData && (
           <div
             key={selectedData.code}
             className="mt-6 text-center"
+            style={{ animation: "travelfade 0.7s ease both" }}
             onClick={(e) => e.stopPropagation()}
           >
             <Link
@@ -248,23 +364,11 @@ export default function TravelPage() {
             >
               {selectedData.name}
             </Link>
-            <div className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2">
-              {selectedData.posts.map((post) => (
-                <Link
-                  key={post.slug}
-                  href={`/posts/${post.slug}`}
-                  className="text-sm text-neutral-500 transition-all duration-300 hover:text-neutral-900 hover:font-semibold"
-                  onMouseEnter={() => setHoveredCity(post.slug)}
-                  onMouseLeave={() => setHoveredCity(null)}
-                >
-                  {post.title}
-                </Link>
-              ))}
-            </div>
+            <CityCarousel posts={selectedData.posts} onHover={setHoveredCity} />
           </div>
         )}
 
-        {/* 大陸 → 国 → 都市 のアコーディオン */}
+        {/* 大陸 → 国 のアコーディオン */}
         <div className="mt-12 max-w-xl" onClick={(e) => e.stopPropagation()}>
           {continents.map((continent) => {
             const isOpen = openContinent === continent.name;
@@ -283,7 +387,10 @@ export default function TravelPage() {
                     {continent.countries.map((country) => (
                       <div key={country.code}>
                         <button
-                          onClick={() => setSelected(selected === country.code ? null : country.code)}
+                          onClick={() => {
+                            setSelected(selected === country.code ? null : country.code);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
                           className={`block w-full py-2 text-left text-sm transition ${
                             selected === country.code
                               ? "text-neutral-900"
@@ -292,47 +399,6 @@ export default function TravelPage() {
                         >
                           {country.name}
                         </button>
-
-                        {selected === country.code && (
-                          <>
-                            {/* スマホ：カバー写真 */}
-                            <div className="mt-2 mb-3 grid grid-cols-2 gap-2 md:hidden">
-                              {country.posts.map((post) => (
-                                <Link
-                                  key={post.slug}
-                                  href={`/posts/${post.slug}`}
-                                  className="block relative aspect-[3/2] overflow-hidden"
-                                >
-                                  <img
-                                    src={post.cover}
-                                    alt={post.title}
-                                    className="absolute inset-0 w-full h-full object-cover"
-                                  />
-                                  <div className="absolute inset-0 bg-white/50" />
-                                  <div className="absolute inset-0 flex items-center justify-center">
-                                    <p className="text-xs tracking-[0.08em] text-neutral-700">
-                                      {post.title}
-                                    </p>
-                                  </div>
-                                </Link>
-                              ))}
-                            </div>
-                            {/* PC：都市名リスト */}
-                            <div className="hidden md:block mb-3 ml-4 space-y-1">
-                              {country.posts.map((post) => (
-                                <Link
-                                  key={post.slug}
-                                  href={`/posts/${post.slug}`}
-                                  className="block py-1 text-xs text-neutral-500 transition-all duration-300 hover:text-neutral-900 hover:font-semibold"
-                                  onMouseEnter={() => setHoveredCity(post.slug)}
-                                  onMouseLeave={() => setHoveredCity(null)}
-                                >
-                                  {post.title}
-                                </Link>
-                              ))}
-                            </div>
-                          </>
-                        )}
                       </div>
                     ))}
                   </div>
