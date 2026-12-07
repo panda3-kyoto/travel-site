@@ -3,15 +3,27 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { posts } from "../../data/posts";
 
-type Key = "movie" | "notes" | "music" | "book";
+type Key = "movie" | "notes" | "music" | "book" | "today";
 
 const ITEMS: Record<Key, { label: string; href: string; color: string }> = {
   movie: { label: "Movie", href: "/movie", color: "#c07840" },
   notes: { label: "Notes", href: "/notes", color: "#c9a0a0" },
   music: { label: "Music", href: "/music", color: "#8f8fb0" },
   book: { label: "Book", href: "/book", color: "#6a9a7a" },
+  today: { label: "Today", href: "/travel", color: "#7090a0" },
 };
+
+// 全部の写真から、日付で1枚選ぶ（同じ日は同じ写真）
+type Pick = { image: string; slug: string; title: string };
+const ALL_PHOTOS: Pick[] = posts.flatMap((p) =>
+  [...p.photos, ...(p.seasons?.flatMap((s) => s.photos) ?? [])].map((ph) => ({
+    image: ph.image,
+    slug: p.slug,
+    title: p.title,
+  }))
+);
 
 // ズーム時に画面中央へ持ってくる各物の中心座標
 const CENTERS: Record<Key, [number, number]> = {
@@ -19,23 +31,31 @@ const CENTERS: Record<Key, [number, number]> = {
   notes: [245, 360],
   music: [490, 345],
   book: [680, 340],
+  today: [635, 155],
 };
 const ZOOM = 2.4;
+
 
 export default function DailyPage() {
   const router = useRouter();
   const [hoverKey, setHover] = useState<Key | null>(null);
   const [zoom, setZoom] = useState<Key | null>(null);
   const [isTouch, setIsTouch] = useState(false);
+  const [today, setToday] = useState<Pick | null>(null);
 
   useEffect(() => {
     setIsTouch(window.matchMedia("(hover: none)").matches);
+    if (ALL_PHOTOS.length > 0) {
+      const now = new Date();
+      const day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
+      setToday(ALL_PHOTOS[(day * 7919) % ALL_PHOTOS.length]);
+    }
   }, []);
-
+  const hrefOf = (k: Key) => (k === "today" ? (today ? `/posts/${today.slug}` : "/travel") : ITEMS[k].href);
   // スマホ：1回目のタップでズーム、同じ物をもう1回タップで開く
   const tap = (k: Key) => {
-    if (!isTouch) return router.push(ITEMS[k].href);
-    if (zoom === k) return router.push(ITEMS[k].href);
+    if (!isTouch) return router.push(hrefOf(k));
+    if (zoom === k) return router.push(hrefOf(k));
     setZoom(k);
   };
   const hover = zoom ?? hoverKey;
@@ -108,23 +128,61 @@ export default function DailyPage() {
               transition: "transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1)",
             }}
           >
-          {/* 部屋（飾り）：床 */}
+                    {/* 部屋（飾り）：窓・机・床 */}
           <g stroke="#e5e5e5" strokeWidth="1" fill="none">
             <line x1="20" y1="470" x2="780" y2="470" />
           </g>
-          {/* 窓（二重の枠）と、京都タワー */}
-          <g transform="translate(570 80)" fill="none" strokeLinejoin="round" strokeWidth="1">
-            <rect x="0" y="0" width="130" height="150" stroke="#e5e5e5" />
-            <rect x="7" y="7" width="116" height="136" stroke="#d4d4d4" />
-            <g transform="translate(0 0)" stroke="#bdbdbd">
-              <path d="M54 120 L60 62 L70 62 L76 120" />
-              <path d="M60 62 L56 50 L74 50 L70 62" />
-              <ellipse cx="65" cy="45" rx="13" ry="6.5" />
-              <line x1="65" y1="38.5" x2="65" y2="16" />
+          {/* 窓：今日の一枚。触れると色が付き、その都市のページへ */}
+          <g {...area("today")}>
+            <rect x="560" y="70" width="150" height="205" fill="transparent" />
+            <g transform="translate(570 80)" fill="none" strokeLinejoin="round" strokeWidth="1">
+              <clipPath id="today-clip">
+                <rect x="7" y="7" width="116" height="136" />
+              </clipPath>
+              {today && (
+                <>
+                  <image
+                    href={today.image}
+                    x="7"
+                    y="7"
+                    width="116"
+                    height="136"
+                    preserveAspectRatio="xMidYMid slice"
+                    clipPath="url(#today-clip)"
+                  />
+                  <rect
+                    x="7"
+                    y="7"
+                    width="116"
+                    height="136"
+                    fill="#fff"
+                    stroke="none"
+                    style={{ opacity: hover === "today" ? 0 : 0.4, transition: "opacity 0.8s ease" }}
+                  />
+                </>
+              )}
+              <rect x="0" y="0" width="130" height="150" stroke={hover === "today" ? ITEMS.today.color : "#e5e5e5"} style={{ transition: "stroke 0.6s ease" }} />
+              <rect x="7" y="7" width="116" height="136" stroke={hover === "today" ? ITEMS.today.color : "#d4d4d4"} style={{ transition: "stroke 0.6s ease" }} />
+              <line x1="-6" y1="154" x2="136" y2="154" stroke="#d4d4d4" />
             </g>
-            <path d="M32 143 L32 122 L98 122 L98 143" stroke="#d4d4d4" />
+            <text x="635" y="262" textAnchor="middle" style={labelStyle("today")}>Today</text>
+            {today && (
+              <text
+                x="635"
+                y="278"
+                textAnchor="middle"
+                style={{
+                  fontFamily: "var(--font-serif)",
+                  fontSize: 10,
+                  letterSpacing: "0.2em",
+                  fill: hover === "today" ? ITEMS.today.color : "#c9c9c9",
+                  transition: "fill 0.6s ease",
+                }}
+              >
+                {today.title}
+              </text>
+            )}
           </g>
-          {/* 机 */}
           <g stroke="#a3a3a3" strokeWidth="1" fill="none">
             <line x1="60" y1="380" x2="740" y2="380" />
             <rect x="60" y="380" width="680" height="10" />
@@ -152,7 +210,7 @@ export default function DailyPage() {
               <rect x="204" y="186" width="6" height="8" />
               <path d="M148 140 L148 170 L174 155 Z" />
             </g>
-            <text x="160" y="262" textAnchor="middle" style={labelStyle("movie")}>Movie</text>
+          <text x="160" y="262" textAnchor="middle" style={labelStyle("movie")}>Movie</text>
           </g>
 
           {/* ノートとペン（Notes） */}
@@ -176,7 +234,7 @@ export default function DailyPage() {
                 <path d="M14 -1 L14 1" />
               </g>
             </g>
-            <text x="245" y="494" textAnchor="middle" style={labelStyle("notes")}>Notes</text>
+          <text x="245" y="494" textAnchor="middle" style={labelStyle("notes")}>Notes</text>
           </g>
 
           {/* レコードプレーヤー（Music） */}
@@ -191,7 +249,7 @@ export default function DailyPage() {
               <path d="M556 336 L506 341" />
               <circle cx="556" cy="336" r="2" />
             </g>
-            <text x="490" y="494" textAnchor="middle" style={labelStyle("music")}>Music</text>
+          <text x="490" y="494" textAnchor="middle" style={labelStyle("music")}>Music</text>
           </g>
 
           {/* 本の山（Book） */}
@@ -206,7 +264,7 @@ export default function DailyPage() {
               <line x1="635" y1="326" x2="635" y2="334" />
               <rect x="640" y="302" width="80" height="18" />
             </g>
-            <text x="680" y="494" textAnchor="middle" style={labelStyle("book")}>Book</text>
+          <text x="680" y="494" textAnchor="middle" style={labelStyle("book")}>Book</text>
           </g>
           </g>
         </svg>

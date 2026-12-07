@@ -68,7 +68,7 @@ export default async function PostPage({ params }: Props) {
         {post.coordinates && (
           <>
             {/* PC */}
-            <div className="hidden md:flex flex-1 justify-end" style={{ marginTop: "-220px" }}>
+                        <div className="hidden md:flex flex-1 justify-end">
               <MiniMap
                 countryCode={post.countryCode}
                 coordinates={post.coordinates}
