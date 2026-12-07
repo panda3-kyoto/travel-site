@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { posts } from "../../data/posts";
+import MobileRoom, { type TodayPick } from "./MobileRoom";
 
 type Key = "movie" | "notes" | "music" | "book" | "today";
 
@@ -16,14 +17,18 @@ const ITEMS: Record<Key, { label: string; href: string; color: string }> = {
 };
 
 // 全部の写真から、日付で1枚選ぶ（同じ日は同じ写真）
-type Pick = { image: string; slug: string; title: string };
-const ALL_PHOTOS: Pick[] = posts.flatMap((p) =>
-  [...p.photos, ...(p.seasons?.flatMap((s) => s.photos) ?? [])].map((ph) => ({
+type Pick = TodayPick;
+const ALL_PHOTOS: Pick[] = posts.flatMap((p) => {
+  const photos = [...p.photos, ...(p.seasons?.flatMap((s) => s.photos) ?? [])];
+  return photos.map((ph) => ({
     image: ph.image,
     slug: p.slug,
     title: p.title,
-  }))
-);
+    country: p.country,
+    coords: p.coordinates,
+    count: photos.length,
+  }));
+});
 
 // ズーム時に画面中央へ持ってくる各物の中心座標
 const CENTERS: Record<Key, [number, number]> = {
@@ -36,20 +41,14 @@ const CENTERS: Record<Key, [number, number]> = {
 const ZOOM = 2.4;
 
 
-export default function DailyPage() {
+function PcRoom({ today }: { today: Pick | null }) {
   const router = useRouter();
   const [hoverKey, setHover] = useState<Key | null>(null);
   const [zoom, setZoom] = useState<Key | null>(null);
   const [isTouch, setIsTouch] = useState(false);
-  const [today, setToday] = useState<Pick | null>(null);
 
   useEffect(() => {
     setIsTouch(window.matchMedia("(hover: none)").matches);
-    if (ALL_PHOTOS.length > 0) {
-      const now = new Date();
-      const day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
-      setToday(ALL_PHOTOS[(day * 7919) % ALL_PHOTOS.length]);
-    }
   }, []);
   const hrefOf = (k: Key) => (k === "today" ? (today ? `/posts/${today.slug}` : "/travel") : ITEMS[k].href);
   // スマホ：1回目のタップでズーム、同じ物をもう1回タップで開く
@@ -277,5 +276,29 @@ export default function DailyPage() {
 
       </div>
     </main>
+  );
+}
+
+// スマホ（幅768px未満）は縦長の部屋、PC・タブレットは横長の部屋
+export default function DailyPage() {
+  const [today, setToday] = useState<Pick | null>(null);
+
+  useEffect(() => {
+    if (ALL_PHOTOS.length > 0) {
+      const now = new Date();
+      const day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
+      setToday(ALL_PHOTOS[(day * 7919) % ALL_PHOTOS.length]);
+    }
+  }, []);
+
+  return (
+    <>
+      <div className="hidden md:block">
+        <PcRoom today={today} />
+      </div>
+      <div className="md:hidden">
+        <MobileRoom today={today} />
+      </div>
+    </>
   );
 }
