@@ -28,8 +28,8 @@ export default async function CountryPage({ params }: Props) {
   }));
 
   return (
-    <main className="min-h-[calc(100vh-5rem)] bg-white px-4 py-10 md:px-24 md:py-16">
-      <header className="mb-10 flex items-center justify-between md:mb-16">
+    <main className="min-h-[calc(100vh-5rem)] bg-white px-4 py-10 md:px-24 md:py-12">
+      <header className="mb-10 flex items-center justify-between md:mb-12">
         <h1 className="text-sm tracking-[0.12em] uppercase">{countryName}</h1>
         <Link
           href="/"

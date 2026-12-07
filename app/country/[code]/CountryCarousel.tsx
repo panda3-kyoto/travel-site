@@ -29,7 +29,7 @@ export default function CountryCarousel({ items, country }: { items: Item[]; cou
 
   return (
     <div className="flex flex-col items-center">
-      <div className="flex w-full max-w-4xl items-center gap-1 md:gap-8">
+      <div className="flex w-full max-w-4xl items-center gap-1 md:max-w-[43rem] md:gap-6">
         <button
           onClick={() => goTo(currentIndex - 1)}
           disabled={currentIndex === 0}
@@ -74,7 +74,7 @@ export default function CountryCarousel({ items, country }: { items: Item[]; cou
         </button>
       </div>
 
-      <div className="mt-10 text-center" key={current.slug}>
+      <div className="mt-10 text-center md:mt-8" key={current.slug}>
         <p className="text-xs tracking-[0.2em] uppercase text-neutral-400">{country}</p>
         <Link href={`/posts/${current.slug}`} className="mt-3 inline-block">
           <h2 className="text-3xl md:text-4xl font-light tracking-[0.08em] text-neutral-800 transition-all duration-300 hover:font-normal">
@@ -87,7 +87,7 @@ export default function CountryCarousel({ items, country }: { items: Item[]; cou
       </div>
 
       {items.length > 1 && (
-        <div className="mt-10 flex gap-2">
+        <div className="mt-10 flex gap-2 md:mt-6">
           {items.map((p, i) => (
             <button
               key={p.slug}

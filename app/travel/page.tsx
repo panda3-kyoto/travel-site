@@ -235,7 +235,7 @@ export default function TravelPage() {
         if (selected) setSelected(null);
       }}
     >
-      <section className="mb-8 w-full flex items-center justify-between">
+      <section className="mb-6 w-full flex items-center justify-between">
         <h1 className="text-sm tracking-[0.12em] uppercase">Travel</h1>
         <div className="flex items-center gap-6">
           {selected && (
@@ -249,6 +249,23 @@ export default function TravelPage() {
           <Link href="/" className="text-sm text-neutral-500 transition-all duration-300 hover:font-semibold">Home</Link>
         </div>
       </section>
+
+      {/* Travel のホームから、All / Random / Explore へ */}
+      <nav className="mb-6 flex justify-center gap-8 text-xs uppercase tracking-[0.16em]">
+        {[
+          { href: "/all", label: "All" },
+          { href: "/random", label: "Random" },
+          { href: "/explore", label: "Explore" },
+        ].map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            className="text-neutral-500 transition-all duration-300 hover:font-semibold hover:text-neutral-900"
+          >
+            {l.label}
+          </Link>
+        ))}
+      </nav>
 
       <div
         className="relative mx-auto w-full md:max-w-xl"

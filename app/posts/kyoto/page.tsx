@@ -53,10 +53,10 @@ export default function KyotoPage() {
     "shrink-0 px-2 text-4xl font-light text-neutral-400 hover:text-neutral-900 transition disabled:opacity-0 disabled:pointer-events-none";
 
   return (
-    <main className="min-h-[calc(100vh-5rem)] bg-white px-4 py-10 md:px-24 md:py-16 flex flex-col items-center justify-center">
-      <p className="mb-8 text-xs tracking-[0.2em] uppercase text-neutral-400">Kyoto</p>
+    <main className="min-h-[calc(100vh-5rem)] bg-white px-4 py-10 md:px-24 md:py-12 flex flex-col items-center justify-center">
+      <p className="mb-8 text-xs tracking-[0.2em] uppercase text-neutral-400 md:mb-6">Kyoto</p>
 
-      <div className="flex w-full max-w-4xl items-center gap-1 md:gap-8">
+      <div className="flex w-full max-w-4xl items-center gap-1 md:max-w-[41rem] md:gap-6">
         <button
           onClick={() => goTo(currentIndex - 1)}
           disabled={currentIndex === 0}
@@ -108,13 +108,13 @@ export default function KyotoPage() {
         </button>
       </div>
 
-      <div className="mt-10 text-center" key={season.slug} style={{ fontFamily: "var(--font-serif)" }}>
+      <div className="mt-10 text-center md:mt-8" key={season.slug} style={{ fontFamily: "var(--font-serif)" }}>
         <Link href={`/posts/kyoto/${season.slug}`} className="inline-block">
           <p className="text-3xl md:text-4xl font-light tracking-[0.3em] pl-[0.3em] text-neutral-800">
             {season.labelJa}
           </p>
         </Link>
-        <p className="mt-6 px-4 text-xs md:text-sm leading-7 tracking-[0.1em] text-neutral-500">
+        <p className="mt-6 px-4 text-xs md:mt-4 md:text-sm leading-7 tracking-[0.1em] text-neutral-500">
           {season.waka}
         </p>
         <p className="mt-2 text-xs md:text-sm tracking-[0.1em] text-neutral-400">
@@ -122,7 +122,7 @@ export default function KyotoPage() {
         </p>
       </div>
 
-      <div className="mt-10 flex gap-2">
+      <div className="mt-10 flex gap-2 md:mt-6">
         {seasons.map((s, i) => (
           <button
             key={s.slug}
